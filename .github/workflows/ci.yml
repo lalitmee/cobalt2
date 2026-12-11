@@ -30,7 +30,7 @@ jobs:
       - run: pnpm run validate
       - run: python scripts/validate-native.py
       - run: pnpm run lint
-      - run: pnpm pack --dry-run
+      - run: npm pack --dry-run
       - name: Install POSIX shell validators
         if: runner.os != 'Windows'
         shell: bash

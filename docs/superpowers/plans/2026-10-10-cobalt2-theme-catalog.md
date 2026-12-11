@@ -132,16 +132,16 @@ Check each target's official theme/install documentation for its theme directory
 Use `node:test` in `tests/catalog.test.js` to assert a valid row parses to the exact object shape, a malformed row is rejected with its line number, duplicate `id/platform` rows fail, and unsupported target/platform lookup names valid choices.
 
 ```js
-import test from "node:test";
-import assert from "node:assert/strict";
-import { parseCatalog, findTarget } from "../src/catalog.js";
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { parseCatalog, findTarget } from '../src/catalog.js';
 
-test("parses a target and rejects duplicate rows", () => {
+test('parses a target and rejects duplicate rows', () => {
   const line =
-    "codex-cli|copy|linux,macos|themes/shared/cobalt2.tmTheme|CODEX_HOME/themes/cobalt2.tmTheme||README.md#codex-cli";
+    'codex-cli|copy|linux,macos|themes/shared/cobalt2.tmTheme|CODEX_HOME/themes/cobalt2.tmTheme||README.md#codex-cli';
   const rows = parseCatalog(line);
-  assert.deepEqual(rows[0].platforms, ["linux", "macos"]);
-  assert.equal(findTarget(rows, "codex-cli", "linux").kind, "copy");
+  assert.deepEqual(rows[0].platforms, ['linux', 'macos']);
+  assert.equal(findTarget(rows, 'codex-cli', 'linux').kind, 'copy');
   assert.throws(() => parseCatalog(`${line}\n${line}`), /duplicate/i);
 });
 ```
@@ -215,12 +215,12 @@ git commit -m "feat: define cobalt2 theme targets"
 In `tests/installer.test.js`, use a temporary directory and a local manifest source. Assert: missing target installs bytes; same bytes return `already-installed`; different bytes reject without force; force preserves old bytes in a timestamped backup and writes new bytes; dry run creates no files; a Kitty hash mismatch creates no destination.
 
 ```js
-test("preserves an existing file unless force is explicit", async () => {
-  const destination = join(tempDir, "themes", "cobalt2.json");
+test('preserves an existing file unless force is explicit', async () => {
+  const destination = join(tempDir, 'themes', 'cobalt2.json');
   await mkdir(dirname(destination), { recursive: true });
-  await writeFile(destination, "user theme\n");
+  await writeFile(destination, 'user theme\n');
   await assert.rejects(installTarget(row, { destination }), /already exists/i);
-  assert.equal(await readFile(destination, "utf8"), "user theme\n");
+  assert.equal(await readFile(destination, 'utf8'), 'user theme\n');
 });
 ```
 
@@ -236,11 +236,7 @@ Resolve only declared destination roots (`HOME`, `CONFIG_HOME`, `CODEX_HOME`, an
 
 ```js
 export function resolveDestination(row, env, platform, override) {
-  const { root, suffix } = resolveDeclaredRootAndSuffix(
-    row.destination,
-    env,
-    platform,
-  );
+  const { root, suffix } = resolveDeclaredRootAndSuffix(row.destination, env, platform);
   return resolve(override ?? root, suffix);
 }
 ```
@@ -255,12 +251,12 @@ Handle `list`, `install`, `snippet`, `--dry-run`, `--force`, `--config-dir`, and
 
 ```js
 export function parseArgs(argv) {
-  const [command = "help", target, ...args] = argv;
+  const [command = 'help', target, ...args] = argv;
   const options = { dryRun: false, force: false, configDir: undefined };
   for (let index = 0; index < args.length; index += 1) {
-    if (args[index] === "--dry-run") options.dryRun = true;
-    else if (args[index] === "--force") options.force = true;
-    else if (args[index] === "--config-dir") options.configDir = args[++index];
+    if (args[index] === '--dry-run') options.dryRun = true;
+    else if (args[index] === '--force') options.force = true;
+    else if (args[index] === '--config-dir') options.configDir = args[++index];
     else throw new Error(`unknown option: ${args[index]}`);
   }
   return { command, target, options };
